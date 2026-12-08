@@ -2,6 +2,7 @@
 
 \usepackage[margin=0.70in]{geometry}
 \usepackage{amsmath,amssymb,graphicx,enumitem}
+\graphicspath{{course/}{./}}
 \setlist[enumerate]{leftmargin=*,itemsep=7pt,topsep=4pt}
 
 \begin{document}
@@ -11,54 +12,72 @@
 You have \textbf{30 minutes}. Work individually. No calculator, network access, AI tool, code, or notes are permitted. Write concise, evidence-based answers in your examination booklet.
 
 \section*{Scenario}
-A $625\ \mathrm{kg}$ cargo UAV must carry its payload at cruise and then satisfy a high-Mach dash screen. All sections are 12\%-thick. The design variables are maximum camber $m$ and camber-crest location $p/c$; incidence is \emph{trimmed} separately at each flight condition to supply the required lift.
+A cargo UAV with mass $m_{\rm UAV}=625\ \mathrm{kg}$ must carry its payload at cruise and then satisfy a high-Mach dash screen. All sections are 12\%-thick. The design variables are maximum camber ratio $m$ and camber-crest location $p/c$; incidence is \emph{trimmed} separately at each flight condition to supply the required lift.
 
 \section*{Reference relations}
 Use $g=10\ \mathrm{N/kg}$ and load factor $n=1.2$:
 \[
-W=mg,\qquad L_{\rm req}=nW,\qquad L=q_\infty S C_L,\qquad D=q_\infty S C_D.
+W=m_{\rm UAV}g,\qquad L_{\rm req}=nW,\qquad L=q_\infty S C_L,\qquad D=q_\infty S C_D.
 \]
-At cruise, $q_\infty S=10.0\ \mathrm{kN}$ and the trim target is $C_{L,\rm cruise}=0.75$. At dash, the trim target is $C_{L,\rm dash}=0.55$. The nominal dash limits are
+Here $W$ is weight, $n$ load factor, $L_{\rm req}$ required lift, $L$ lift, $D$ drag, $S$ reference wing area, and $C_L$ and $C_D$ the nondimensional lift and drag coefficients, respectively.
+Dynamic pressure is $q_\infty=\rho_\infty V_\infty^2/2$, where $\rho_\infty$ is free-stream density and $V_\infty$ free-stream speed.
+The chord $c$ joins the leading and trailing edges, and $p$ is the distance from the leading edge to maximum camber.
+At cruise, $q_\infty S=10.0\ \mathrm{kN}$ and the trim target is $C_{L,\rm cruise}=0.75$. At dash, the trim target is $C_{L,\rm dash}=0.55$. The free-stream Mach numbers are 0.78 at cruise and 0.84 at dash.
+The nominal dash limits are
 \[
 M_{\rm max,dash}\leq1.60,\qquad C_{m,c/4,\rm dash}\geq-0.300.
 \]
-\noindent\textbf{What JAX does here.} At one geometry, JAX calculates how a tiny change in camber $m$ or crest location $p/c$ changes calculated cruise drag. The colored paths show the code taking a few steps in the lower-drag direction. JAX does \emph{not} choose the requirements, check every limit automatically, or certify a design; those are the engineering tasks in this practical.
+Here $M_{\rm max,dash}$ is the largest cell Mach number and $C_{m,c/4,\rm dash}$ the pitching-moment coefficient about the quarter-chord point.
+Positive moment is nose-up.
+Mach number is speed divided by the local speed of sound.
+In the fields, $x$ and $y$ are chordwise and normal coordinates, respectively.
+Flow is from left to right.
+Incidence $\alpha$ is the angle between the chord and the free-stream velocity.
+\noindent\textbf{What JAX does here.} At one geometry, JAX calculates how a tiny change in camber $m$ or crest location $p/c$ changes calculated cruise drag while incidence changes to preserve the required lift. The solid-circle and dash-dot-square paths show the code taking a few steps intended to reduce drag. JAX does \emph{not} choose the requirements, check every limit automatically, or certify a design; those are the engineering tasks in this practical.
 
-\noindent\textbf{Model boundary.} These calculations do not certify viscous drag, shock--boundary-layer interaction, separation, three-dimensional effects, structural loads, stability, or full aircraft performance.
+\noindent\textbf{Model boundary.} The model solves the steady, two-dimensional, compressible Euler equations for conservation of mass, momentum, and energy.
+It is inviscid.
+Using section coefficients with a wing area assumes uniform section loading for this screen.
+Computed drag includes pressure drag and numerical error, but excludes skin friction and finite-wing induced drag.
+These calculations do not certify viscous drag, shock--boundary-layer interaction, separation, three-dimensional effects, structural loads, stability, or full aircraft performance.
 
 \newpage
 \section*{1. Payload trim and JAX design maps \hfill [10 points]}
 \begin{center}
-\includegraphics[width=.48\linewidth]{course/week2_trimmed_figures/trim_alpha_map.png}\hfill
-\includegraphics[width=.48\linewidth]{course/week2_trimmed_figures/trimmed_cd_map.png}
+\includegraphics[width=.66\linewidth]{week2_trimmed_figures/trim_alpha_map.png}\\[3pt]
+\includegraphics[width=.66\linewidth]{week2_trimmed_figures/trimmed_cd_map.png}
 \end{center}
 
-\noindent\textit{Each map point is one airfoil after the code has adjusted incidence to meet the lift target. On the drag map: dashed black line = Mach limit; dotted black line = moment limit. The colored paths show two short JAX searches from different starting shapes.}
+\noindent\textit{Each map point is one airfoil after the code has adjusted incidence to meet the lift target. On the drag map: dashed black line = Mach limit; dotted black line = moment limit. The solid-circle and dash-dot-square paths show two short JAX searches from different starting shapes.}
 
 \begin{enumerate}
 \item[1.] (2 points) Calculate $L_{\rm req}$ and verify $C_{L,\rm cruise}=0.75$ from the supplied cruise loading.
 \item[2.] (2 points) The code adjusts incidence to meet lift. Why is ``choose the largest camber'' not a valid design rule?
-\item[3.] (3 points) On the drag map, mark the pass side of each black constraint line. Does the lowest-drag point pass both limits? Why might it still be a poor choice?
-\item[4.] (3 points) In plain language, what do the colored JAX paths show? What useful information does JAX calculate before it takes the next step?
+\item[3.] (3 points) On the drag map, describe the pass side of each black constraint line. Does the lowest-drag grid point pass both limits? Why might it still be a poor choice?
+\item[4.] (3 points) In plain language, what do the JAX paths show? What useful information does JAX calculate before it takes the next step?
 \end{enumerate}
 
 \newpage
-\section*{2. Robust recommendation and dash-flow evidence \hfill [10 points]}
+\section*{2. Design recommendation and dash-flow evidence \hfill [10 points]}
 \begin{center}
-\includegraphics[width=.48\linewidth]{course/week2_trimmed_figures/dash_tradeoff.png}\hfill
-\includegraphics[width=.48\linewidth]{course/week2_trimmed_figures/nominal_dash_mach.png}
+\includegraphics[width=.48\linewidth]{week2_trimmed_figures/dash_tradeoff.png}\hfill
+\includegraphics[width=.48\linewidth]{week2_trimmed_figures/nominal_dash_mach.png}
 \end{center}
 \begin{center}
-\includegraphics[width=.48\linewidth]{course/week2_trimmed_figures/robust_dash_mach.png}
+\includegraphics[width=.48\linewidth]{week2_trimmed_figures/robust_dash_mach.png}
 \end{center}
 
-\noindent\textit{The stars show two choices. The balanced choice is not the lowest-drag point. It leaves more room below the Mach limit and above the moment limit.}
+\noindent\textit{The stars show two choices from the grid.
+Both Mach fields use the same grayscale scale; the thin contour marks Mach 1.
+The fields interpolate cell values.
+The displayed cell maximum is computed before interpolation. The balanced choice is not the lowest-drag grid point. It leaves more room below the Mach limit and above the moment limit.
+Margin here is distance to a stated limit, not a probability of safety.}
 
 \begin{center}\small
 \begin{tabular}{c|c|c|c|c|c}
 Candidate & $m$ (\% chord) & $p/c$ & $C_{D,\rm cruise}$ & $M_{\rm max,dash}$ & $C_{m,\rm dash}$ \\
 \hline
-Unconstrained minimum & 2.47 & 0.55 & 0.0919 & 1.551 & -0.288 \\
+Lowest-drag grid point & 2.47 & 0.55 & 0.0919 & 1.551 & -0.288 \\
 Balanced recommendation & 1.20 & 0.35 & 0.1022 & 1.452 & -0.204 \\
 \end{tabular}
 \end{center}
@@ -77,10 +96,15 @@ Balanced recommendation & 1.20 & 0.35 & 0.1022 & 1.452 & -0.204 \\
 \begin{enumerate}
 \item[1.] $W=625(10)=6250\ \mathrm{N}$ and $L_{\rm req}=1.2(6250)=7500\ \mathrm{N}=7.5\ \mathrm{kN}$. Hence $C_{L,\rm cruise}=L/(q_\infty S)=7.5/10.0=0.75$.
 \item[2.] Incidence is already adjusted to meet lift. More camber can change drag, dash Mach, and moment, so the largest camber is not automatically best.
-\item[3.] The feasible region lies on the low-$M_{\rm max}$ side of the dashed contour and the allowable-moment side of the dotted contour. Here the absolute drag minimum technically passes: $M_{\rm max}=1.551<1.60$ and $C_m=-0.288>-0.300$. It has only 0.049 Mach and 0.012 moment margin, however, so a small numerical or model change could make it fail.
-\item[4.] Each colored path starts from a different shape and moves toward lower calculated cruise drag. Before each move, JAX calculates the local drag sensitivity to camber and crest location. The student/engineer must still check the Mach and moment limits.
-\item[5.] Choose the balanced recommendation. It gives up some drag ($0.1022$ instead of $0.0919$) but has much more Mach margin ($1.452$ instead of $1.551$) and moment margin ($-0.204$ instead of $-0.288$).
-\item[6.] The balanced design has more margin: $M_{\rm max}=1.452$ versus 1.551. Its Mach field has a smaller/weaker high-Mach region and a less severe upper-surface recompression. Equivalent figure-supported wording earns credit.
+\item[3.] The pass region is on the lower-camber side of both contours at fixed $p/c$: below the Mach limit and above the minimum allowed moment coefficient. Here the lowest-drag grid point technically passes: $M_{\rm max}=1.551<1.60$ and $C_m=-0.288>-0.300$. It has only 0.049 Mach and 0.012 moment margin, however, so a small numerical or model change could make it fail.
+\item[4.] Each path starts from a different shape and attempts to reduce calculated cruise drag. Before each move, JAX calculates the local drag sensitivity to camber and crest location. These local derivatives do not establish a global optimum.
+The student/engineer must still check the Mach and moment limits.
+\item[5.] The balanced recommendation is defensible if margin is the priority.
+It gives up some drag ($0.1022$ instead of $0.0919$) but increases Mach margin from 0.049 to 0.148 and moment margin from 0.012 to 0.096.
+A justified choice of the lowest-drag grid point also earns full credit if the student identifies its smaller margins and requires further validation.
+Both candidates satisfy the stated limits; no required reserve margin or uncertainty bound was specified.
+\item[6.] The balanced design has more margin: $M_{\rm max}=1.452$ versus 1.551. Its lower cell maximum is consistent with a weaker high-Mach region.
+A Mach field alone does not establish shock losses or separation. Equivalent figure-supported wording earns credit.
 \item[7.] Accept a physically justified change, such as changing crest location while preserving cruise lift to control dash pressure recovery, or varying dash Mach/incidence to map shock onset. The answer must name the targeted risk: shock strength, wave drag, moment, or separation.
 \item[8.] Perform a grid-refinement/mesh-convergence study, comparing trimmed incidence, $C_D$, $M_{\rm max}$, $C_m$, and shock location over successively finer meshes. Shock position and numerical drag are resolution-sensitive, so a small apparent margin can be numerical rather than physical.
 \end{enumerate}

@@ -1,0 +1,3 @@
+nominal CL 0.5500493571952639 Mach 1.5513216261843896 Cm -0.2882951137237414 residual 9.307324150415052e-06
+robust CL 0.5507249357187163 Mach 1.4515573191830304 Cm -0.20445357095253294 residual 9.915082535761285e-06
+All grid points and both JAX paths are complete. Handout candidate values match the CSV.

@@ -2,6 +2,7 @@
 
 \usepackage[margin=0.70in]{geometry}
 \usepackage{amsmath,amssymb,graphicx,enumitem,booktabs}
+\graphicspath{{course/}{./}}
 \setlist[enumerate]{leftmargin=*,itemsep=8pt,topsep=4pt}
 
 \begin{document}
@@ -9,52 +10,78 @@
 
 \section*{Purpose and how to use this practice}
 This is open-tool practice for the proctored \emph{Airfoil Exam}. You may work with other people and use code, AI, notes, and the repository. The useful outcome is that you can explain what the figures mean without relying on the script.
+You do not need to read the code or implement a solver.
+An optional submission can include your answers and one figure-supported design decision.
+The instructor will state whether this submission receives feedback only or extra credit.
 
-The airfoil shape is held fixed: NACA 2412 (2\% camber at $p/c=0.40$, 12\% thick). Its job is to carry a cargo-UAV load at $M_\infty=0.50$. The only quantity adjusted here is incidence $\alpha$. The exam uses the same payload-trim idea, then asks whether changing the airfoil shape is a good engineering decision.
+The airfoil shape is held fixed: NACA 2412 (maximum camber equal to 2\% of the chord at $p/c=0.40$, maximum thickness equal to 12\% of the chord). Its job is to carry a cargo-UAV load at $M_\infty=0.50$. The chord $c$ is the straight-line distance from the leading edge to the trailing edge, $p$ the distance from the leading edge to maximum camber, and $M_\infty$ the free-stream Mach number.
+Mach number is speed divided by the local speed of sound.
+Incidence $\alpha$ is the angle between the chord and the free-stream velocity.
+The only quantity adjusted here is $\alpha$. The exam uses the same payload-trim idea, then asks whether changing the airfoil shape is a good engineering decision.
 
 \section*{What JAX is doing}
 JAX is not a second CFD solver and it does not make the design decision. At a trial incidence it calculates a local slope,
 \[
   \frac{dC_L}{d\alpha},
 \]
-which means: 'if incidence changes a tiny amount, how much does calculated lift coefficient change?' The script uses that slope and the lift error to choose a better next incidence. It repeats this three times. An engineer must still set the payload requirement, decide whether the model is adequate, and interpret the result.
+which means: 'if incidence changes a tiny amount, how much does calculated lift coefficient change?' The script uses that slope and the lift error to choose a better next incidence. The slope has units of lift coefficient per degree in this study.
+The script makes three updates, then checks the final lift.
+This is a local sensitivity of the computed model.
+It does not establish a global optimum or account for missing physics. An engineer must still set the payload requirement, decide whether the model is adequate, and interpret the result.
 
 \section*{Reference relations and model boundary}
 For this screening exercise, use $g=10\ \mathrm{N/kg}$, cargo-UAV mass $m=625\ \mathrm{kg}$, load factor $n=1.2$, and $q_\infty S=10.0\ \mathrm{kN}$:
 \[
  W=mg,\qquad L_{\rm req}=nW,\qquad L=q_\infty S C_L,\qquad D=q_\infty S C_D.
 \]
-This calculation is two-dimensional and inviscid. It reveals pressure-loading and lift trends. It cannot certify viscous drag, separation, three-dimensional wing effects, structural loading, or complete aircraft performance.
+Here $W$ is weight, $L_{\rm req}$ required lift, $L$ lift, $D$ drag, $S$ reference wing area, and $C_L$ and $C_D$ the nondimensional lift and drag coefficients, respectively.
+Dynamic pressure is $q_\infty=\rho_\infty V_\infty^2/2$, where $\rho_\infty$ is free-stream density and $V_\infty$ free-stream speed.
+Load factor $n=L_{\rm req}/W$ specifies the required lift relative to weight.
+This calculation solves the steady, two-dimensional, compressible Euler equations.
+They describe conservation of mass, momentum, and energy without viscous stresses.
+It is inviscid.
+Applying its section coefficients to a wing area assumes uniform section loading and serves only as a screening estimate.
+The reported drag includes pressure drag and numerical error; it excludes skin friction and finite-wing induced drag. It reveals pressure-loading and lift trends. It cannot certify viscous drag, separation, three-dimensional wing effects, structural loading, or complete aircraft performance.
 
-\section*{Generate the figures}
-From the repository root, run \texttt{./course/airfoil\_ractice\_exam.sh}. It creates the figures in \texttt{course/week1\_practice\_figures/}. All shading is deliberately light grayscale for projection and photocopying.
+\section*{Optional figure generation}
+\noindent From the repository root, run \texttt{./course/airfoil\_ractice\_exam.sh}.\\
+The output folder is \texttt{course/week1\_practice\_figures/}.\\
+You may use the supplied grayscale figures without running the study.
 
 \newpage
 \section*{1. Turn payload into a lift target \hfill [practice]}
 \begin{center}
-\includegraphics[width=.78\linewidth]{course/week1_practice_figures/practice_jax_trim.png}
+\includegraphics[width=.78\linewidth]{week1_practice_figures/practice_jax_trim.png}
 \end{center}
 
 \begin{enumerate}
 \item Calculate $L_{\rm req}$ in kN and then calculate the required $C_L$. No calculator is needed.
 \item On the figure, identify the target line and state which variable the script changes from one JAX step to the next.
 \item In one plain-language sentence, explain what the slope $dC_L/d\alpha$ tells JAX before its next step.
-\item Does the final plotted JAX step appear to meet the target closely enough for this simplified practice? Cite evidence from the figure.
+\item Assess whether the final plotted JAX step meets the target within $\pm0.002$ in $C_L$. Cite evidence from the figure.
 \end{enumerate}
 
 \newpage
 \section*{2. Explain the physics and make a decision \hfill [practice]}
 \begin{center}
-\includegraphics[width=.48\linewidth]{course/week1_practice_figures/practice_polar.png}\hfill
-\includegraphics[width=.24\linewidth]{course/week1_practice_figures/practice_cp_alpha2.png}\hfill
-\includegraphics[width=.24\linewidth]{course/week1_practice_figures/practice_cp_trim.png}
+\includegraphics[width=.90\linewidth]{week1_practice_figures/practice_polar.png}\\[4pt]
+\includegraphics[width=.48\linewidth]{week1_practice_figures/practice_cp_alpha2.png}\hfill
+\includegraphics[width=.48\linewidth]{week1_practice_figures/practice_cp_trim.png}
 \end{center}
 
+The polar shows how each coefficient changes with incidence.
+The pressure coefficient is
+\[
+ C_p=\frac{p-p_\infty}{q_\infty},
+\]
+where $p$ is local static pressure and $p_\infty$ free-stream static pressure.
+The horizontal coordinate $x/c$ is distance along the chord divided by chord length.
 \noindent\textit{In the pressure plots, a larger plotted value of $-C_p$ means lower pressure. The solid dark curve is the upper surface; the dashed gray curve is the lower surface.}
 
 \begin{enumerate}
 \setcounter{enumi}{4}
-\item Compare $\alpha=2^\circ$ with the JAX-trimmed condition. Which surface provides the changed pressure loading? Explain how that change produces more lift.
+\item Compare $\alpha=2^\circ$ with the JAX-trimmed condition. Describe how the upper- and lower-surface pressure curves change.
+Explain how the combined pressure loading produces more lift.
 \item The polar also shows $C_D$. Why is 'choose the largest tested incidence' not a responsible trim decision, even if it produces more lift?
 \item Make the engineering decision for this fixed airfoil: retain the JAX-trimmed incidence or test another incidence first. Give one figure-based reason.
 \item Complete this comparison in one sentence: \emph{In this exam practice I use JAX to \underline{\hspace{2cm}} for one fixed shape; in the Airfoil Exam JAX helps explore \underline{\hspace{2cm}} while each shape is trimmed.}
@@ -69,9 +96,14 @@ Award credit for concise, figure-supported reasoning; numerical values may diffe
 \item[1.] $W=625(10)=6250\ \mathrm{N}=6.25\ \mathrm{kN}$; $L_{\rm req}=1.2(6.25)=7.5\ \mathrm{kN}$. Thus $C_L=7.5/10.0=0.75$.
 \item[2.] The dashed horizontal line is $C_L=0.75$. The script changes incidence $\alpha$, not the airfoil geometry.
 \item[3.] It tells JAX how strongly calculated lift responds to a small incidence change, so JAX can estimate the direction and size of the next correction.
-\item[4.] Yes if the final dark point is essentially on the dashed target line; the student should cite the displayed final $C_L$ and not claim exact physical accuracy.
-\item[5.] The upper-surface curve has stronger suction (larger $-C_p$) at the trimmed condition. This increases the pressure difference between lower and upper surfaces, hence integrated lift.
+\item[4.] The final check gives $\alpha=4.479^\circ$ and $C_L=0.7510$, within the stated screening tolerance of 0.002 from 0.75.
+This agreement establishes numerical trim on this mesh, not physical accuracy.
+\item[5.] The upper surface has stronger suction (larger $-C_p$) at the trimmed condition, and the lower surface also changes.
+The larger integrated pressure difference produces more lift.
+Use the complete pressure distribution and force direction, not one peak value, to explain lift.
 \item[6.] Larger incidence can increase drag and can move the model toward effects it cannot represent, such as separation. The trim target, rather than maximum lift, sets the operating condition.
+At this subcritical inviscid condition, the large computed drag is mainly numerical error.
+It is not a reliable prediction of real wing drag.
 \item[7.] Retain the JAX-trimmed incidence for this simplified calculation because it meets the specified lift target without selecting unnecessary incidence. A defensible alternative is one confirming CFD run at the plotted final incidence.
 \item[8.] \emph{trim/adjust incidence}; \emph{geometry variables such as camber and crest location}.
 \item[9.] Examples: viscous and separated-flow analysis, wind-tunnel/flight validation, a three-dimensional wing calculation, structural load analysis, or complete aircraft performance analysis.

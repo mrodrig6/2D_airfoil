@@ -1,0 +1,29 @@
+Writing trimmed two-condition study to /workspace/2D_airfoil/course/week2_trimmed_figures
+[grid] each geometry is forward-trimmed to cruise and dash lift targets
+[grid 01/16] m=1.20% p=0.250 ... CD=0.1059, M=1.449, Cm=-0.195
+[grid 02/16] m=2.47% p=0.250 ... CD=0.1094, M=1.488, Cm=-0.246
+[grid 03/16] m=3.73% p=0.250 ... CD=0.1186, M=1.519, Cm=-0.297
+[grid 04/16] m=5.00% p=0.250 ... CD=0.1354, M=1.660, Cm=-0.336
+[grid 05/16] m=1.20% p=0.350 ... CD=0.1022, M=1.452, Cm=-0.204
+[grid 06/16] m=2.47% p=0.350 ... CD=0.1044, M=1.502, Cm=-0.266
+[grid 07/16] m=3.73% p=0.350 ... CD=0.1143, M=1.567, Cm=-0.319
+[grid 08/16] m=5.00% p=0.350 ... CD=0.1322, M=1.619, Cm=-0.358
+[grid 09/16] m=1.20% p=0.450 ... CD=0.0981, M=1.467, Cm=-0.212
+[grid 10/16] m=2.47% p=0.450 ... CD=0.0984, M=1.531, Cm=-0.279
+[grid 11/16] m=3.73% p=0.450 ... CD=0.1091, M=1.595, Cm=-0.332
+[grid 12/16] m=5.00% p=0.450 ... CD=0.1280, M=1.689, Cm=-0.374
+[grid 13/16] m=1.20% p=0.550 ... CD=0.0937, M=1.470, Cm=-0.219
+[grid 14/16] m=2.47% p=0.550 ... CD=0.0919, M=1.551, Cm=-0.288
+[grid 15/16] m=3.73% p=0.550 ... CD=0.1036, M=1.628, Cm=-0.341
+[grid 16/16] m=5.00% p=0.550 ... CD=0.1245, M=1.746, Cm=-0.382
+[optimisation 1] step 01/5: m=2.00% p=0.300 CDcruise=0.1050 Mdash=1.482 Cmdash=-0.236
+[optimisation 1] step 02/5: m=1.62% p=0.345 CDcruise=0.1021 Mdash=1.475 Cmdash=-0.224
+[optimisation 1] step 03/5: m=1.52% p=0.398 CDcruise=0.0995 Mdash=1.475 Cmdash=-0.225
+[optimisation 1] step 04/5: m=1.73% p=0.450 CDcruise=0.0966 Mdash=1.485 Cmdash=-0.240
+[optimisation 1] step 05/5: m=1.68% p=0.504 CDcruise=0.0938 Mdash=1.487 Cmdash=-0.243
+[optimisation 2] step 01/5: m=4.00% p=0.500 CDcruise=0.1097 Mdash=1.627 Cmdash=-0.345
+[optimisation 2] step 02/5: m=3.34% p=0.515 CDcruise=0.1009 Mdash=1.592 Cmdash=-0.324
+[optimisation 2] step 03/5: m=2.72% p=0.538 CDcruise=0.0943 Mdash=1.563 Cmdash=-0.299
+[optimisation 2] step 04/5: m=2.16% p=0.550 CDcruise=0.0913 Mdash=1.534 Cmdash=-0.273
+[optimisation 2] step 05/5: m=1.99% p=0.550 CDcruise=0.0911 Mdash=1.504 Cmdash=-0.265
+[done] wrote maps, candidate CSV, and dash fields in 4m 15s

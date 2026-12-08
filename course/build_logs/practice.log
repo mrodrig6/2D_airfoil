@@ -1,0 +1,10 @@
+[week 1] solving the fixed-geometry polar
+[week 1] polar alpha=0 deg
+[week 1] polar alpha=2 deg
+[week 1] polar alpha=4 deg
+[week 1] polar alpha=6 deg
+[week 1] running three JAX lift-trim steps
+[week 1] JAX step 1/3 at alpha=1.000 deg
+[week 1] JAX step 2/3 at alpha=2.500 deg
+[week 1] JAX step 3/3 at alpha=4.000 deg
+[week 1] done; JAX trim predicts alpha=4.479 deg

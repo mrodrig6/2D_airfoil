@@ -6,7 +6,7 @@ The design variables are maximum camber ``m`` and its crest location ``p``;
 incidence is an operating response, not a free design choice.  The study then
 screens the trimmed geometry at a higher-Mach dash condition.
 
-Run from the repository root after ``./fv2d.sh install``:
+Run from the repository root after installing the repository's ``all`` extra:
 
     python course/build_week2_trimmed_optimization.py
 
@@ -14,24 +14,23 @@ The outputs go to ``course/week2_trimmed_figures/``.  They are deliberately
 not certification data: the study is a teaching artifact for interpreting a
 JAX-adjoint optimization, a constraint boundary, and a robust recommendation.
 """
+
 from __future__ import annotations
 
 import csv
+import sys
 from dataclasses import dataclass
 from pathlib import Path
-import sys
 from time import perf_counter
 
 import matplotlib.pyplot as plt
-from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
+from matplotlib.colors import LinearSegmentedColormap
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.post.plotting import plot_field, plot_surface_pressure  # noqa: E402
-from src.post.postprocess import forces, scalar_field  # noqa: E402
+from src.post.postprocess import forces, scalar_field, surface_pressure  # noqa: E402
 from src.sensitivity import four_digit_case  # noqa: E402
-
 
 OUT = Path(__file__).resolve().parent / "week2_trimmed_figures"
 THICKNESS = 0.12
@@ -115,15 +114,23 @@ def trim(camber: float, crest: float, *, mach: float, target_cl: float, guess: f
         previous = (alpha, error)
         alpha += increment
     raise RuntimeError(
-        f"trim did not reach CL={target_cl:.3f} at m={camber:.4f}, p={crest:.3f}; last alpha={alpha:.3f} deg"
+        f"trim did not reach CL={target_cl:.3f} at m={camber:.4f}, p={crest:.3f}; "
+        f"last alpha={alpha:.3f} deg"
     )
 
 
 def evaluate(
-    camber: float, crest: float, *, gradient: bool = False, cruise_guess: float = 3.0, dash_guess: float = 2.0
+    camber: float,
+    crest: float,
+    *,
+    gradient: bool = False,
+    cruise_guess: float = 3.0,
+    dash_guess: float = 2.0,
 ) -> tuple[TrimmedPoint, np.ndarray | None]:
     """Trim one geometry at both conditions and optionally return dCD/d(m,p)|CL."""
-    alpha_cruise, cruise = trim(camber, crest, mach=CRUISE_MACH, target_cl=CRUISE_CL, guess=cruise_guess)
+    alpha_cruise, cruise = trim(
+        camber, crest, mach=CRUISE_MACH, target_cl=CRUISE_CL, guess=cruise_guess
+    )
     alpha_dash, dash = trim(camber, crest, mach=DASH_MACH, target_cl=DASH_CL, guess=dash_guess)
     cruise_result, dash_result = cruise.solve(), dash.solve()
     cruise_load, dash_load = forces(cruise_result), forces(dash_result)
@@ -154,23 +161,101 @@ def draw_map(x, y, values, *, label: str, filename: str, constraints=(), paths=(
     fig, ax = plt.subplots(figsize=(6.0, 4.1), constrained_layout=True)
     filled = ax.contourf(x, y, values, levels=10, cmap=COURSE_CMAP)
     lines = ax.contour(x, y, values, levels=8, colors="#202020", linewidths=0.65)
-    ax.clabel(lines, inline=True, fontsize=7, fmt="%.3f")
+    ax.clabel(lines, inline=True, fontsize=11, fmt="%.3f")
     for constraint, style, text in constraints:
-        line = ax.contour(x, y, constraint[0], levels=[constraint[1]], colors="black", linewidths=2.0,
-                          linestyles=style)
-        ax.clabel(line, fmt={constraint[1]: text}, inline=True, fontsize=8)
-    for name, path, color in paths:
-        ax.plot(100 * path[:, 0], path[:, 1], color=color, marker="o", markersize=2.8,
-                linewidth=1.2, label=name)
+        line = ax.contour(
+            x,
+            y,
+            constraint[0],
+            levels=[constraint[1]],
+            colors="black",
+            linewidths=2.0,
+            linestyles=style,
+        )
+        ax.clabel(line, fmt={constraint[1]: text}, inline=True, fontsize=11)
+    for (name, path, color), style, marker in zip(paths, ("-", "-."), ("o", "s"), strict=False):
+        ax.plot(
+            100 * path[:, 0],
+            path[:, 1],
+            color=color,
+            marker=marker,
+            markersize=3.5,
+            linestyle=style,
+            linewidth=1.5,
+            label=name,
+            clip_on=False,
+        )
+        ax.annotate(
+            "start",
+            (100 * path[0, 0], path[0, 1]),
+            xytext=(4, -12),
+            textcoords="offset points",
+            fontsize=7,
+        )
     if paths:
-        ax.legend(frameon=False, fontsize=8, loc="best")
+        ax.legend(frameon=False, fontsize=10, loc="best")
     fig.colorbar(filled, ax=ax, label=label)
     ax.set(xlabel="maximum camber, % chord", ylabel="camber-crest location, $p/c$")
     fig.savefig(OUT / filename, dpi=220)
     plt.close(fig)
 
 
-def optimise(starts: tuple[tuple[float, float], ...]) -> list[tuple[str, TrimmedPoint, list[np.ndarray]]]:
+def draw_dash_fields(label: str, point: TrimmedPoint) -> None:
+    """Use one Mach scale and distinct pressure line styles for both designs."""
+    from matplotlib.tri import Triangulation
+
+    display = {"nominal": "Lowest-drag grid point", "robust": "Balanced recommendation"}[label]
+    result = point.dash_case.solve()
+    mesh = result.mesh
+    values = scalar_field(result.state, result.flow, "mach")
+    tri = Triangulation(mesh.node_coords[:, 0], mesh.node_coords[:, 1], mesh.elements)
+    # These contours interpolate cell values. Report the raw cell maximum too.
+    sums = np.bincount(mesh.elements.ravel(), np.repeat(values, 3), minlength=mesh.n_nodes)
+    counts = np.bincount(mesh.elements.ravel(), minlength=mesh.n_nodes)
+    nodal = sums / np.maximum(counts, 1)
+    fig, ax = plt.subplots(figsize=(6.0, 3.5), constrained_layout=True)
+    art = ax.tricontourf(tri, nodal, levels=np.linspace(0.0, 1.8, 25), cmap=COURSE_CMAP)
+    ax.tricontour(tri, nodal, levels=[1.0], colors="#444444", linewidths=0.7)
+    section = point.dash_case.case.airfoil
+    ax.fill(section.x, section.y, facecolor="white", edgecolor="#202020", linewidth=1.0)
+    ax.set(
+        xlim=(-0.25, 1.25),
+        ylim=(-0.35, 0.35),
+        xlabel="$x/c$",
+        ylabel="$y/c$",
+        title=rf"{display}: $M_\infty={DASH_MACH}$"
+        + "\n"
+        + rf"$\alpha={point.alpha_dash:.2f}^\circ$; cell maximum Mach = {point.mach_dash:.3f}",
+    )
+    ax.set_aspect("equal")
+    fig.colorbar(art, ax=ax, label="Mach number", ticks=np.arange(0.0, 1.81, 0.3))
+    fig.savefig(OUT / f"{label}_dash_mach.png", dpi=220)
+    plt.close(fig)
+
+    trace = surface_pressure(result)
+    fig, ax = plt.subplots(figsize=(5.2, 3.6), constrained_layout=True)
+    for mask, name, color, style in (
+        (trace["upper"], "upper surface", "#202020", "-"),
+        (~trace["upper"], "lower surface", "#707070", "--"),
+    ):
+        order = np.argsort(trace["x"][mask])
+        ax.plot(
+            trace["x"][mask][order],
+            -trace["cp"][mask][order],
+            color=color,
+            linestyle=style,
+            linewidth=1.6,
+            label=name,
+        )
+    ax.set(xlabel="$x/c$", ylabel="$-C_p$", title=f"{display}: dash pressure")
+    ax.legend(frameon=False, fontsize=8)
+    fig.savefig(OUT / f"{label}_dash_cp.png", dpi=220)
+    plt.close(fig)
+
+
+def optimise(
+    starts: tuple[tuple[float, float], ...],
+) -> list[tuple[str, TrimmedPoint, list[np.ndarray]]]:
     """Draw short projected JAX-gradient descent traces after cruise trim.
 
     A line-search optimizer repeatedly samples a noisy shock-containing
@@ -189,8 +274,10 @@ def optimise(starts: tuple[tuple[float, float], ...]) -> list[tuple[str, Trimmed
             point, gradient = evaluate(float(x[0]), float(x[1]), gradient=True)
             history.append(x.copy())
             print(
-                f"[optimisation {run}] step {iteration + 1:02d}/5: m={100*x[0]:.2f}% p={x[1]:.3f} "
-                f"CDcruise={point.cd_cruise:.4f} Mdash={point.mach_dash:.3f} Cmdash={point.cm_dash:.3f}",
+                f"[optimisation {run}] step {iteration + 1:02d}/5: "
+                f"m={100 * x[0]:.2f}% p={x[1]:.3f} "
+                f"CDcruise={point.cd_cruise:.4f} Mdash={point.mach_dash:.3f} "
+                f"Cmdash={point.cm_dash:.3f}",
                 flush=True,
             )
             # Normalize units before stepping: m is O(10^-2), p is O(10^-1).
@@ -228,13 +315,69 @@ def balanced_recommendation(feasible: list[TrimmedPoint]) -> TrimmedPoint:
 
 def write_candidates(rows: list[tuple[str, TrimmedPoint]], robust_point: TrimmedPoint) -> None:
     with (OUT / "candidate_summary.csv").open("w", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(("candidate", "camber_percent", "crest_x_over_c", "alpha_cruise_deg", "alpha_dash_deg",
-                         "cd_cruise", "max_mach_dash", "cm_dash", "nominal_feasible", "balanced_recommendation"))
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(
+            (
+                "candidate",
+                "camber_percent",
+                "crest_x_over_c",
+                "alpha_cruise_deg",
+                "alpha_dash_deg",
+                "cd_cruise",
+                "max_mach_dash",
+                "cm_dash",
+                "nominal_feasible",
+                "balanced_recommendation",
+            )
+        )
         for name, point in rows:
             nominal = point.mach_dash <= MACH_LIMIT and point.cm_dash >= CM_MIN
-            writer.writerow((name, 100 * point.camber, point.crest, point.alpha_cruise, point.alpha_dash,
-                             point.cd_cruise, point.mach_dash, point.cm_dash, nominal, point is robust_point))
+            writer.writerow(
+                (
+                    name,
+                    100 * point.camber,
+                    point.crest,
+                    point.alpha_cruise,
+                    point.alpha_dash,
+                    point.cd_cruise,
+                    point.mach_dash,
+                    point.cm_dash,
+                    nominal,
+                    point is robust_point,
+                )
+            )
+
+
+def draw_tradeoff(cd, mach, cm, candidate_rows, robust_grid) -> None:
+    """Compare grid candidates on one common tradeoff plot."""
+    fig, ax = plt.subplots(figsize=(5.8, 4.0), constrained_layout=True)
+    scatter = ax.scatter(
+        cd.ravel(),
+        mach.ravel(),
+        c=cm.ravel(),
+        cmap=COURSE_CMAP,
+        s=55,
+        edgecolors="black",
+        linewidths=0.35,
+    )
+    ax.axhline(MACH_LIMIT, color="black", linestyle="--", linewidth=1.6, label=r"$M_{max}=1.60$")
+    ax.axvline(robust_grid.cd_cruise, color="#555555", linestyle=":", linewidth=1.0)
+    for name, point in candidate_rows[:2]:
+        ax.plot(point.cd_cruise, point.mach_dash, marker="*", color="black", markersize=11)
+        ax.annotate(
+            "lowest-drag grid point"
+            if name.startswith("unconstrained")
+            else "balanced recommendation",
+            (point.cd_cruise, point.mach_dash),
+            xytext=(5, 5),
+            textcoords="offset points",
+            fontsize=7,
+        )
+    fig.colorbar(scatter, ax=ax, label=r"dash $C_m$")
+    ax.set(xlabel=r"cruise $C_D$", ylabel=r"dash $M_{max}$")
+    ax.legend(frameon=False, fontsize=8)
+    fig.savefig(OUT / "dash_tradeoff.png", dpi=220)
+    plt.close(fig)
 
 
 def main() -> None:
@@ -245,10 +388,7 @@ def main() -> None:
     print("[grid] each geometry is forward-trimmed to cruise and dash lift targets", flush=True)
 
     shape = (len(GRID_CREST), len(GRID_CAMBER))
-    cd = np.empty(shape)
-    mach = np.empty(shape)
-    cm = np.empty(shape)
-    alpha = np.empty(shape)
+    cd, mach, cm, alpha = (np.full(shape, np.nan) for _ in range(4))
     points: list[TrimmedPoint] = []
     total = cd.size
     for i, crest in enumerate(GRID_CREST):
@@ -257,57 +397,86 @@ def main() -> None:
         cruise_guess, dash_guess = 3.0, 2.0
         for j, camber in enumerate(GRID_CAMBER):
             number = i * len(GRID_CAMBER) + j + 1
-            print(f"[grid {number:02d}/{total}] m={100*camber:.2f}% p={crest:.3f} ...", end=" ", flush=True)
-            point, _ = evaluate(float(camber), float(crest), cruise_guess=cruise_guess, dash_guess=dash_guess)
+            print(
+                f"[grid {number:02d}/{total}] m={100 * camber:.2f}% p={crest:.3f} ...",
+                end=" ",
+                flush=True,
+            )
+            point, _ = evaluate(
+                float(camber), float(crest), cruise_guess=cruise_guess, dash_guess=dash_guess
+            )
             cruise_guess, dash_guess = point.alpha_cruise, point.alpha_dash
             points.append(point)
             cd[i, j], mach[i, j], cm[i, j], alpha[i, j] = (
-                point.cd_cruise, point.mach_dash, point.cm_dash, point.alpha_cruise
+                point.cd_cruise,
+                point.mach_dash,
+                point.cm_dash,
+                point.alpha_cruise,
             )
-            print(f"CD={point.cd_cruise:.4f}, M={point.mach_dash:.3f}, Cm={point.cm_dash:.3f}", flush=True)
+            print(
+                f"CD={point.cd_cruise:.4f}, M={point.mach_dash:.3f}, Cm={point.cm_dash:.3f}",
+                flush=True,
+            )
+            np.savez(
+                OUT / "trimmed_design_sweep.npz",
+                camber=GRID_CAMBER,
+                crest=GRID_CREST,
+                cd=cd,
+                mach_dash=mach,
+                cm_dash=cm,
+                alpha_cruise=alpha,
+                completed=number,
+            )
 
-    # Persist the costly grid before optimization, so a later optimizer issue
-    # never discards the data needed to diagnose or plot the design space.
-    np.savez(OUT / "trimmed_design_sweep.npz", camber=GRID_CAMBER, crest=GRID_CREST, cd=cd,
-             mach_dash=mach, cm_dash=cm, alpha_cruise=alpha)
+    # Per-point checkpoints above preserve the full grid before optimization.
     runs = optimise(((0.020, 0.30), (0.040, 0.50)))
+    np.savez(
+        OUT / "jax_paths.npz",
+        **{f"run_{i}": np.asarray(history) for i, (_, _, history) in enumerate(runs, start=1)},
+    )
     nominal_grid = min(points, key=lambda point: point.cd_cruise)
-    feasible = [point for point in points if point.mach_dash <= MACH_LIMIT and point.cm_dash >= CM_MIN]
+    feasible = [
+        point for point in points if point.mach_dash <= MACH_LIMIT and point.cm_dash >= CM_MIN
+    ]
     if not feasible:
-        raise RuntimeError("no nominally feasible grid point: revise the design bounds or nominal constraints")
+        raise RuntimeError(
+            "no nominally feasible grid point: revise the design bounds or nominal constraints"
+        )
     robust_grid = balanced_recommendation(feasible)
-    candidate_rows = [("unconstrained grid minimum", nominal_grid), ("robust grid recommendation", robust_grid)]
+    candidate_rows = [
+        ("unconstrained grid minimum", nominal_grid),
+        ("robust grid recommendation", robust_grid),
+    ]
     candidate_rows.extend((name, point) for name, point, _ in runs)
     write_candidates(candidate_rows, robust_grid)
 
     x, y = np.meshgrid(100 * GRID_CAMBER, GRID_CREST)
-    paths = [(name, np.asarray(history), color) for (name, _, history), color in zip(runs, ("#303030", "#777777"))]
+    paths = [
+        (name, np.asarray(history), color)
+        for (name, _, history), color in zip(runs, ("#303030", "#777777"), strict=True)
+    ]
     draw_map(x, y, alpha, label=r"trimmed cruise $\alpha$ (deg)", filename="trim_alpha_map.png")
     draw_map(
-        x, y, cd, label=r"cruise $C_D$", filename="trimmed_cd_map.png",
-        constraints=(((mach, MACH_LIMIT), "--", r"dash $M_{max}=1.60$"),
-                     ((cm, CM_MIN), ":", r"dash $C_m=-0.300$")),
+        x,
+        y,
+        cd,
+        label=r"cruise $C_D$",
+        filename="trimmed_cd_map.png",
+        constraints=(
+            ((mach, MACH_LIMIT), "--", r"dash $M_{max}=1.60$"),
+            ((cm, CM_MIN), ":", r"dash $C_m=-0.300$"),
+        ),
         paths=paths,
     )
-    fig, ax = plt.subplots(figsize=(5.8, 4.0), constrained_layout=True)
-    scatter = ax.scatter(cd.ravel(), mach.ravel(), c=cm.ravel(), cmap=COURSE_CMAP, s=55, edgecolors="black", linewidths=.35)
-    ax.axhline(MACH_LIMIT, color="black", linestyle="--", linewidth=1.6, label=r"$M_{max}=1.60$")
-    ax.axvline(robust_grid.cd_cruise, color="#555555", linestyle=":", linewidth=1.0)
-    for name, point in candidate_rows[:2]:
-        ax.plot(point.cd_cruise, point.mach_dash, marker="*", color="black", markersize=11)
-        ax.annotate(name.replace(" grid", ""), (point.cd_cruise, point.mach_dash), xytext=(5, 5), textcoords="offset points", fontsize=7)
-    fig.colorbar(scatter, ax=ax, label=r"dash $C_m$")
-    ax.set(xlabel=r"cruise $C_D$", ylabel=r"dash $M_{max}$")
-    ax.legend(frameon=False, fontsize=8)
-    fig.savefig(OUT / "dash_tradeoff.png", dpi=220)
-    plt.close(fig)
+    draw_tradeoff(cd, mach, cm, candidate_rows, robust_grid)
 
     for label, point in (("nominal", nominal_grid), ("robust", robust_grid)):
-        result = point.dash_case.solve()
-        plot_field(result, OUT / f"{label}_dash_mach.png", cmap=COURSE_CMAP, window=(-0.25, 1.25, -0.35, 0.35))
-        plot_surface_pressure(result, OUT / f"{label}_dash_cp.png")
+        draw_dash_fields(label, point)
 
-    print(f"[done] wrote maps, candidate CSV, and dash fields in {elapsed(perf_counter() - started)}", flush=True)
+    print(
+        f"[done] wrote maps, candidate CSV, and dash fields in {elapsed(perf_counter() - started)}",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":
