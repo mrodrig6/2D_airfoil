@@ -121,7 +121,7 @@ on drag and loses on lift. [adaptation](../validation/adaptation.md#does-it-pay)
 measurement and the reason, which is that the indicator is a jump rather than an
 error estimate and nothing in it knows which functional is being computed.
 
-**[lab guide](../running/lab-guide.md)** is the lab guide: seven exercises, each with the number
+**[lab guide](https://github.com/mrodrig6/ENGN1700_modules/blob/f4992252ddb1880280975c64f575c32c819ff8d9/supplements/cfd/airfoil/lab-guide.md)** is the lab guide: seven exercises, each with the number
 this code actually gives, so a student can tell a result from a mistake.
 
 The examples landed early, with increment 4 — [`../examples/`](../../examples) and

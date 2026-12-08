@@ -30,7 +30,7 @@ never converged — the cycles already done are good, and the limit is one optio
 away from being raised.
 
 → [`../../examples/05_adapt.py`](../../examples/05_adapt.py) runs both sides of the
-table above. [lab guide](../running/lab-guide.md#lab-6--spending-cells-where-they-matter) is the
+table above. [lab guide](https://github.com/mrodrig6/ENGN1700_modules/blob/f4992252ddb1880280975c64f575c32c819ff8d9/supplements/cfd/airfoil/lab-guide.md#lab-6--spending-cells-where-they-matter) is the
 exercise built on it.
 
 ## The indicator is the legacy's

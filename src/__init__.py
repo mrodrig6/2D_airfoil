@@ -57,7 +57,8 @@ Take a design gradient -- one adjoint solve, however many design variables:
 ``docs/running/sweeps.md`` covers sweeps, and ``docs/running/sensitivity.md`` and
 ``docs/running/optimization.md`` cover sensitivities and shape optimisation, and
 ``examples/`` has each of them as a script that runs with no arguments.
-``docs/running/lab-guide.md`` is the exercise set built on all of it.
+The ENGN1700_modules repository hosts the lab exercises under
+``supplements/cfd/airfoil/lab-guide.md``; follow the link in ``docs/README.md``.
 """
 
 from __future__ import annotations

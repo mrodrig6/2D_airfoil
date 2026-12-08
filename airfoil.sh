@@ -304,7 +304,7 @@ docs/README.md                 the index of every documentation page
 docs/theory/euler.md           the equations, the non-dimensionalisation and the free stream
 docs/method/meshing.md         the O- and C-grid generator
 docs/running/command-line.md   the launcher and every flag
-docs/running/lab-guide.md      exercises that use the code, with the answers this code gives
+https://github.com/mrodrig6/ENGN1700_modules/blob/f4992252ddb1880280975c64f575c32c819ff8d9/supplements/cfd/airfoil/lab-guide.md      exercises that use the code, with the answers this code gives
 docs/reference/history.md      what is built, what was removed, and why
 legacy/README.md               the MATLAB this was ported from, and what the port changed
 README.md                      the front door: install and quick start
