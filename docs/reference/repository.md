@@ -9,7 +9,7 @@ This table describes the top-level files and folders. Generated study output sho
 | [`docs`](../../docs) | Topic pages, site hook, figures and figure helpers |
 | [`examples`](../../examples) | Worked study scripts |
 | [`cases`](../../cases) | Case files: JSON settings for `run` and the other commands |
-| [`legacy`](../../legacy) | Original MATLAB source and geometry |
+| [`legacy`](https://github.com/mrodrig6/2D_airfoil/tree/matlab/legacy) | Original MATLAB source and geometry |
 | [`airfoil.sh`](../../airfoil.sh) | Bash launcher |
 | [`pyproject.toml`](../../pyproject.toml) | Package metadata and dependency extras |
 | [`README.md`](../../README.md) | Short front door and source of the website home |
@@ -27,7 +27,7 @@ The [code map](code-map.md) describes individual modules. The [figure inventory]
 | `README.md` | [problem](../model/problem.md) · [quick-start](../getting-started/quick-start.md) · [bibliography](bibliography.md) |
 | `docs/README.md` | [figures](figures.md) · [plotting](../running/plotting.md) |
 | `examples/README.md` | [examples](../getting-started/examples.md) |
-| `legacy/README.md` | [legacy](legacy.md) |
+| [`matlab` branch](https://github.com/mrodrig6/2D_airfoil/tree/matlab/legacy) | [legacy](legacy.md) |
 
 Scientific derivations, lab exercises, numerical tables and research retractions were retained. Repeated introductions, manual tables of contents, duplicated parameter/gradient tables and obsolete present-tense status text were replaced by links or rewritten. Old documentation paths remain as pointer pages. No numerical implementation or existing tests were changed.
 

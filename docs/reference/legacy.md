@@ -1,5 +1,6 @@
 # MATLAB provenance
 
+The [MATLAB branch](https://github.com/mrodrig6/2D_airfoil/tree/matlab/legacy) preserves the original MATLAB files outside the Python branch.
 The MATLAB files record the source of the Python port. This page explains their geometry, dependencies and the differences introduced by the port.
 
 ## What is here
@@ -117,7 +118,7 @@ entirely a comparison of residual histories.
 ## Running the MATLAB
 
 It needs MATLAB with the **PDE Toolbox** (for `initmesh`, `refinemesh` and
-`pdeplot`). From this directory:
+`pdeplot`). Check out the `matlab` branch in a separate worktree, then enter `legacy/`:
 
 ```matlab
 main

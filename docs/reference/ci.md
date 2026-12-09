@@ -7,7 +7,7 @@ Five workflows check changes on pull requests and pushes to `main`. The document
 | [Tests](../../.github/workflows/tests.yml) | Full suite on Python 3.10 and newest stable (`3.x`), with NumPy, Numba and JAX installed | `python -m pytest -o addopts='' -q` |
 | [Lint](../../.github/workflows/lint.yml) | Ruff diagnostics | `python -m ruff check .` |
 | [Formatting](../../.github/workflows/format.yml) | Ruff formatting | `python -m ruff format --check .` |
-| [Spelling](../../.github/workflows/spelling.yml) | codespell | `python -m codespell_lib src tests docs README.md examples legacy/README.md` |
+| [Spelling](../../.github/workflows/spelling.yml) | codespell | `python -m codespell_lib src tests docs README.md examples` |
 | [Documentation](../../.github/workflows/docs.yml) | Recursive GitHub links, strict MkDocs build and preview artifact | `python docs/check_links.py` then `mkdocs build --strict` |
 
 Install `[all,dev,docs]` before running every check. `./airfoil.sh verify` remains a local convenience; it skips missing tools, while individual CI jobs install their tools explicitly.

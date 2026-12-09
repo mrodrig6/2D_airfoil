@@ -8,3 +8,4 @@ The [examples guide](../docs/getting-started/examples.md) lists every script, co
 - [04_optimise.py](04_optimise.py)
 - [05_adapt.py](05_adapt.py)
 - [06_postprocess.py](06_postprocess.py)
+- [07_custom_airfoil.py](07_custom_airfoil.py) — import a final design and save inviscid section loads and pressure.
