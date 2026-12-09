@@ -4,7 +4,8 @@ The port was completed in five increments. This history records what each increm
 
 ## 1. Scaffold, geometry, mesh — done
 
-The MATLAB moved to [`../legacy/`](../../legacy) unchanged. At the end of this first increment, the Python package described a section and meshed it:
+The MATLAB originally moved into `legacy/` unchanged.
+It is now preserved on the [`matlab` branch](https://github.com/mrodrig6/2D_airfoil/tree/matlab/legacy). At the end of this first increment, the Python package described a section and meshed it:
 
 * `src/config.py` — the free stream, the gas, the mesh resolution, and the
   non-dimensionalisation

@@ -29,3 +29,30 @@ For headless runs, set `MPLBACKEND=Agg`. Treat reported nonconvergence as a fail
 ```
 
 See [solving](../running/solving.md), [sweeps](../running/sweeps.md), [sensitivities](../running/sensitivity.md), and [optimization](../running/optimization.md).
+
+## Final custom airfoil
+
+Export the final section from XFOIL or XFLR5 as a Selig or Lednicer `.dat`
+coordinate file. Use one simple closed contour, without duplicate interior
+points or intersecting surfaces. CAD solids, STL files, and disconnected flap
+geometries are not input formats for this example. Valid custom sections can
+still require a different mesh or convergence settings.
+
+```bash
+python examples/07_custom_airfoil.py final.dat --mach 0.2 --alpha 4 --output final_case
+```
+
+The example saves `summary.json` and `surface_pressure.csv` only after the solve
+converges. The summary includes the geometry hash, mesh, residual, and section
+coefficients `cl`, `cd`, and `cm_c4`. Use the same saved coordinates for the
+final manufactured shape and the aerodynamic comparison. Perform a mesh study
+before interpreting a small difference.
+For a second mesh at the same operating point, append
+`--n-surface 96 --n-radial 48 --first-cell-height 0.01` and save to a different
+output folder. Keep the outer radius fixed for this comparison.
+
+These are Euler pressure-force coefficients, not total viscous wing loads.
+Do not compare the reported `cd` to XFOIL viscous drag as if both measured the
+same quantity. Reynolds number is not an input to this inviscid solver.
+
+The original MATLAB source is on the [`matlab` branch](https://github.com/mrodrig6/2D_airfoil/tree/matlab/legacy).

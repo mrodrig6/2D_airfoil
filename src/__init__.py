@@ -4,8 +4,9 @@ A cell-centred finite-volume solver for the two-dimensional Euler equations
 around an airfoil, built so that students *use* it rather than write it: change
 the section, sweep the angle of attack, take sensitivities, explain the trends.
 
-It is a Python port of a MATLAB teaching code, which lives unchanged in
-``legacy/``.  ``docs/theory/euler.md`` records the formulation; ``legacy/README.md``
+It is a Python port of a MATLAB teaching code, preserved on the ``matlab``
+branch under ``legacy/``.
+``docs/theory/euler.md`` records the formulation; ``docs/reference/legacy.md``
 records what the port changed and why.
 
 Quick start

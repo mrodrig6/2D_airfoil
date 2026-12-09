@@ -36,7 +36,6 @@ DOCS = sorted(
         Path("README.md"),
         *(p.relative_to(ROOT) for p in (ROOT / "docs").rglob("*.md")),
         *(p.relative_to(ROOT) for p in (ROOT / "src").rglob("*.md")),
-        Path("legacy/README.md"),
     ]
 )
 

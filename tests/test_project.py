@@ -15,10 +15,7 @@ from src.cli import main
 
 ROOT = Path(__file__).resolve().parent.parent
 MARKDOWN = (
-    sorted(ROOT.glob("*.md"))
-    + sorted(ROOT.glob("docs/**/*.md"))
-    + sorted(ROOT.glob("src/**/*.md"))
-    + [ROOT / "legacy" / "README.md"]
+    sorted(ROOT.glob("*.md")) + sorted(ROOT.glob("docs/**/*.md")) + sorted(ROOT.glob("src/**/*.md"))
 )
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 
@@ -90,8 +87,8 @@ def test_nothing_outside_legacy_mentions_octave():
     """There is no Octave version of this code, so a stray mention would send a
     student looking for one that does not exist.
 
-    ``legacy/`` is exempt because it is the MATLAB, and this file is exempt
-    because it is the only place the word is supposed to appear.
+    This file is exempt because it is the only place the word is supposed
+    to appear. The original MATLAB source is on its separate archive branch.
     """
     offenders = []
     for path in list(ROOT.glob("src/**/*.py")) + list(ROOT.glob("tests/*.py")) + MARKDOWN:

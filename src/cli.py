@@ -148,7 +148,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         ("numba", "the compiled backend"),
         ("jax", "gradients and sensitivity"),
         ("matplotlib", "figures"),
-        ("scipy", "optimisation, and reading legacy .mat files"),
+        ("scipy", "optimisation"),
     ):
         found = importlib.util.find_spec(name) is not None
         print(f"  {'yes' if found else 'NO '}  {name:12s} {what}")

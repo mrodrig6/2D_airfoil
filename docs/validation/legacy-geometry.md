@@ -2,7 +2,7 @@
 
 The Python NACA 0012 uses the same closed-trailing-edge polynomial as the MATLAB geometry. The comparison is geometric; it does not establish equivalence of the two solvers.
 
-`tests/test_geometry.py:test_naca0012_reproduces_the_legacy_geometry` reads `legacy/nacageom.mat` with SciPy and compares surface coordinates against `src.geometry.naca4`.
+`tests/test_geometry.py:test_naca0012_reproduces_the_legacy_geometry` reads the extracted surface endpoints in `tests/data/legacy_naca0012_points.csv` with NumPy and compares surface coordinates against `src.geometry.naca4`.
 
 | Reference | Reported agreement | Interpretation |
 |---|---|---|

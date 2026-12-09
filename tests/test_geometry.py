@@ -8,12 +8,14 @@ place.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import pytest
 
 from src.geometry import section as geo
 
-LEGACY_MAT = "legacy/nacageom.mat"
+LEGACY_POINTS = Path(__file__).parent / "data" / "legacy_naca0012_points.csv"
 
 
 def naca0012_thickness(x, a4=0.1036):
@@ -22,7 +24,7 @@ def naca0012_thickness(x, a4=0.1036):
 
 
 def test_naca0012_reproduces_the_legacy_geometry():
-    """Every point of ``legacy/nacageom.mat`` must lie on the generated surface.
+    """Every archived MATLAB surface endpoint must lie on the generated surface.
 
     The legacy segments are not stored in loop order, so this compares each
     endpoint against the thickness polynomial rather than against our point
@@ -30,18 +32,7 @@ def test_naca0012_reproduces_the_legacy_geometry():
     matches ``a4 = 0.1036`` to round-off and ``a4 = 0.1015`` only to 1.3e-3,
     which is why the closed form is the default.
     """
-    sio = pytest.importorskip("scipy.io", reason="reading the legacy .mat needs scipy")
-    matrix = sio.loadmat(LEGACY_MAT)["nacageom"]
-    segments = matrix[:, matrix[0] == 2]
-    points = np.unique(
-        np.column_stack(
-            [
-                np.concatenate([segments[1], segments[2]]),
-                np.concatenate([segments[3], segments[4]]),
-            ]
-        ),
-        axis=0,
-    )
+    points = np.loadtxt(LEGACY_POINTS, delimiter=",", skiprows=1)
     x, y = points[:, 0], points[:, 1]
     assert np.abs(np.abs(y) - naca0012_thickness(x, 0.1036)).max() < 1e-12
     assert np.abs(np.abs(y) - naca0012_thickness(x, 0.1015)).max() > 1e-3

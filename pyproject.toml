@@ -28,8 +28,7 @@ plot = ["matplotlib>=3.7"]
 # everything a student needs for the lab
 all = ["numba>=0.58", "jax>=0.4.20", "matplotlib>=3.7", "scipy>=1.10"]
 # scipy is NOT a core dependency: the solver needs nothing from it.  It is used
-# only to read the legacy `nacageom.mat` in one test and to drive the optimiser
-# in the shape-optimisation example.
+# to drive the optimiser in the shape-optimisation example.
 dev = ["pytest>=7.4", "ruff==0.16.10", "codespell>=2.2", "scipy>=1.10"]
 
 docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.6,<10", "pymdown-extensions>=10,<11"]
@@ -67,5 +66,5 @@ ignore = ["E741"]
 #   iy     an index
 #   nin    appears inside the LaTeX \nin spacing of some equations
 ignore-words-list = "nd,oint,pres,numer,iy,nin"
-skip = "*.png,*.pdf,*.mat,./.git,./docs/figures,./legacy"
+skip = "*.png,*.pdf,*.mat,./.git,./docs/figures"
 quiet-level = 2

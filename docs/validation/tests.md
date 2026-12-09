@@ -19,7 +19,7 @@ and the slow half about a minute; neither needs a network or a service.
 | Lift is antisymmetric in angle of attack | `tests/test_solver.py` |
 | The transonic case puts a shock on the upper surface | `tests/test_solver.py` |
 | The discrete Gauss identity closes to round-off | `tests/test_mesh.py` |
-| NACA 0012 reproduces `legacy/nacageom.mat` | `tests/test_geometry.py` |
+| NACA 0012 reproduces the archived MATLAB surface endpoints | `tests/test_geometry.py` |
 | The compiled and the traced backends reproduce the vectorised residual | `tests/test_backends.py` |
 | **The adjoint gradient matches a finite difference**, for a flow variable and a shape variable | `tests/test_sensitivity.py` |
 | The traced free stream and the traced load integral equal the ones the solver reports | `tests/test_sensitivity.py` |

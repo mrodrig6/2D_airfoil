@@ -306,7 +306,8 @@ docs/method/meshing.md         the O- and C-grid generator
 docs/running/command-line.md   the launcher and every flag
 https://github.com/mrodrig6/ENGN1700_modules/blob/f4992252ddb1880280975c64f575c32c819ff8d9/supplements/cfd/airfoil/lab-guide.md      exercises that use the code, with the answers this code gives
 docs/reference/history.md      what is built, what was removed, and why
-legacy/README.md               the MATLAB this was ported from, and what the port changed
+https://github.com/mrodrig6/2D_airfoil/tree/matlab/legacy
+                              the archived original MATLAB source
 README.md                      the front door: install and quick start
 EOF
 }
